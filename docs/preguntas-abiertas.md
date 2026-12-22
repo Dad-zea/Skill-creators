@@ -8,6 +8,12 @@ Las preguntas marcadas como pendientes no bloquean este prototipo; sí deben res
 4. **Pruebas:** ¿qué salida debe considerarse “skill lista”: validación de estructura, casos de prueba propuestos, ejecución en Claude, o una combinación?
 5. **Referencias:** añadir el enlace y video de EDteam cuando Diego los comparta; la página de Juan José y el video sobre Skill Creator ya están identificados como fuentes, no como requisitos de interfaz.
 
+## Resueltas en el MVP funcional
+
+- Entorno objetivo e idioma de archivos son preguntas explícitas del cuestionario (idioma por defecto: español).
+- Guardado: borrador local en el navegador, con exportación/importación JSON.
+- Siguen abiertas: qué significa “skill lista” más allá de la validación estructural y las referencias de EDteam pendientes.
+
 ## Decisiones no pendientes
 
 - Uso personal de Diego.

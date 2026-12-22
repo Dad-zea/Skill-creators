@@ -1,0 +1,37 @@
+/* Tema de Bootstrap con la identidad existente + estilos propios de las vistas. */
+:root { --bs-primary: #287c61; --bs-primary-rgb: 40, 124, 97; --bs-link-color: #1c624c; --bs-link-hover-color: #144a3a; --bs-body-color: var(--ink); --bs-border-color: var(--line); --bs-border-radius: 9px; --bs-body-font-family: var(--font); }
+.btn { --bs-btn-font-size: .875rem; --bs-btn-padding-y: .5rem; --bs-btn-padding-x: .95rem; font-weight: 600; }
+.btn-sm { --bs-btn-font-size: .78rem; --bs-btn-padding-y: .3rem; --bs-btn-padding-x: .65rem; }
+.btn-primary { --bs-btn-bg: var(--green); --bs-btn-border-color: var(--green); --bs-btn-hover-bg: var(--green-dark); --bs-btn-hover-border-color: var(--green-dark); --bs-btn-active-bg: var(--green-dark); --bs-btn-active-border-color: var(--green-dark); --bs-btn-disabled-bg: var(--green); --bs-btn-disabled-border-color: var(--green); }
+.btn-outline-secondary { --bs-btn-color: var(--muted-dark); --bs-btn-border-color: #cdd6d2; --bs-btn-hover-bg: #eef3f0; --bs-btn-hover-color: var(--ink); --bs-btn-hover-border-color: #cdd6d2; --bs-btn-active-bg: #e3ebe7; --bs-btn-active-color: var(--ink); --bs-btn-active-border-color: #cdd6d2; }
+.btn-link { --bs-btn-color: var(--green-dark); }
+.form-control, .form-select { font-size: .9rem; }
+.form-control:focus, .form-select:focus { border-color: var(--green); box-shadow: 0 0 0 .22rem rgba(40, 124, 97, .25); }
+.form-check-input:checked { background-color: var(--green); border-color: var(--green); }
+.form-check-input:focus { border-color: var(--green); box-shadow: 0 0 0 .22rem rgba(40, 124, 97, .25); }
+.progress { --bs-progress-bar-bg: var(--green); --bs-progress-height: 8px; }
+.accordion-button:not(.collapsed) { background: var(--green-soft); color: var(--ink); }
+.btn:focus-visible, .file-btn:focus-visible, summary:focus-visible, label.btn:focus-visible { outline: 3px solid #91d4b4; outline-offset: 2px; }
+.panel { padding: 22px 24px; }
+.panel h2 label { display: block; cursor: text; }
+#view-title:focus { outline: none; }
+.form-foot { flex-wrap: wrap; }
+.code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+.review-pre { white-space: pre-wrap; word-break: break-word; font-size: 12.5px; margin: 0; max-height: 360px; overflow: auto; }
+.sidebar .step { background: none; border: 0; width: 100%; text-align: left; font: inherit; color: inherit; }
+.sidebar .step.locked { opacity: .55; cursor: not-allowed; }
+.preview-grid { display: grid; grid-template-columns: minmax(180px, 260px) minmax(0, 1fr); gap: 16px; }
+.file-btn { background: none; border: 0; padding: 2px 4px; font: inherit; font-weight: 600; text-align: left; color: var(--ink); }
+.tree-row.selected { background: var(--green-soft); }
+.save-line { font-size: 12px; color: var(--muted-dark); margin: 0 0 6px; }
+.message { min-height: 1.4em; font-size: 13px; color: var(--green-dark); margin: 0 0 12px; }
+@media (max-width: 680px) {
+  .preview-grid { grid-template-columns: 1fr; }
+  .panel { padding: 18px 16px; }
+  .sidebar { flex-wrap: wrap; gap: 10px; }
+  .project-card, .sidebar-bottom, .steps > .eyebrow, .step small { display: none; }
+  .steps { display: block; width: 100%; padding: 0; }
+  #steps-list { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+  #steps-list .step { flex: 0 0 auto; width: auto; padding: 8px 10px; }
+}
+.progress-card { align-self: start; }

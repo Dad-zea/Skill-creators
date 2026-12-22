@@ -1,0 +1,11 @@
+{
+  "name": "skilllab",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "SkillLab: creador local de skills portables (sin backend, sin dependencias).",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test tests/*.test.mjs"
+  }
+}
