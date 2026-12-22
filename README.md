@@ -1,70 +1,71 @@
-# SkillLab — creador visual de skills (MVP)
+# SkillLab — creador local de Agent Skills
 
-Aplicación web personal para ayudar a definir una skill mediante un flujo guiado y decisiones de arquitectura explicables. Esta iteración mantiene el diseño original y añade una primera función real: guardar/restaurar la respuesta seleccionada en el almacenamiento local del navegador.
+Aplicación web local para diseñar y generar Agent Skills. Funciona sola: formularios, reglas fijas y plantillas incluidas en el proyecto. No usa servicios externos, cuentas, claves ni conexión de red (Bootstrap va incluido en `assets/vendor/`, sin CDN), y tus textos no salen del navegador.
 
-## Estado real
+## Ejecutar
 
-**MVP parcial, en validación.** La respuesta de entorno (Claude Code, Claude general, Agent Skills portable o aún no definido) se puede guardar, recuperar y borrar localmente. El guardado es explícito y no envía información a ningún servidor.
+Para una guía paso a paso de inicio y ensayo, consulta [`GUIA_DE_INICIO_Y_ENSAYO.md`](GUIA_DE_INICIO_Y_ENSAYO.md).
 
-Todavía no hay cuestionario adaptativo completo, múltiples proyectos, generador de archivos, exportación ZIP, IA, backend, base de datos ni sincronización entre dispositivos. El botón de guardar no avanza a la etapa siguiente; la arquitectura y algunas secciones siguen siendo contenido de demostración/propuesta.
 
-## Ejecutar en local
+Requisito: Node.js 18 o superior (solo para el servidor estático local y las pruebas; no hay dependencias que instalar).
 
-Se usan módulos JavaScript ES y `localStorage`; por compatibilidad, sirve el sitio con un servidor estático local (no es necesario instalar dependencias):
-
-1. Abre una terminal en la carpeta del proyecto.
-2. Ejecuta `python -m http.server 8000` (Windows) o `python3 -m http.server 8000` (Linux/macOS).
-3. Abre `http://localhost:8000`.
-4. Selecciona una opción y pulsa **Guardar borrador**. Recarga para comprobar que se restaura; usa **Borrar borrador local** para eliminarlo.
-5. Detén el servidor con `Ctrl+C`.
-
-Los datos se guardan en `localStorage` del mismo navegador y origen. No se sincronizan con otros dispositivos; borrar datos del navegador puede eliminarlos. En un equipo compartido, no guardes contenido sensible. Publicar el código en un repo público no publica los datos locales de cada usuario.
-
-## Arquitectura modular
-
-```text
-web-para-skill-mvp/
-├── index.html
-├── README.md
-├── assets/
-│   ├── css/                 # estilos originales, por responsabilidad
-│   └── js/
-│       ├── app.js           # inicialización y eventos de interfaz
-│       ├── storage.js       # lectura/escritura/borrado versionado
-│       └── view.js          # lectura de formulario y mensajes de estado
-└── docs/
-    ├── arquitectura-y-evolucion.md
-    ├── preguntas-abiertas.md
-    ├── pruebas-de-aceptacion.md
-    └── referencias.md
+```bash
+npm start        # abre http://127.0.0.1:5173
+npm test         # pruebas node:test; no requiere el comando externo unzip
 ```
 
-Los módulos separan persistencia, presentación y coordinación de eventos; se conserva la estructura existente, sin framework ni dependencias externas.
+Los módulos ES no cargan abriendo `index.html` con doble clic (`file://`); por eso `scripts/serve.mjs` sirve los archivos solo en 127.0.0.1. Cualquier servidor estático equivalente sirve. Los borradores se guardan por dirección y puerto del navegador.
 
-## Validación manual de esta iteración
+## Flujo (6 etapas)
 
-- [ ] El HTML abre servido desde localhost y las hojas CSS se cargan.
-- [ ] Cada una de las cuatro opciones se puede seleccionar y guardar.
-- [ ] Tras recargar en el mismo navegador, se restaura la última opción guardada.
-- [ ] Cambiar opción muestra que hay cambios pendientes de guardar.
-- [ ] Borrar elimina el borrador y restaura la opción inicial.
-- [ ] La interfaz informa que el dato es local y no se envía.
-- [ ] Consola sin errores al iniciar, guardar, recargar y borrar.
-- [ ] El flujo es utilizable con teclado y en móvil/escritorio.
+1. **Descripción:** campo amplio (qué skill, qué problema, para quién), tipo de trabajo y nombre opcional. Si falta información, explica qué y conserva lo escrito.
+2. **Resumen:** resumen estructurado armado con una plantilla local a partir de lo escrito (no es un análisis). Editable; se acepta o se vuelve a la descripción. Datos que faltan, supuestos e incertidumbres se muestran por separado.
+3. **Preguntas:** breves y con ramificación fija: la de “quién la usará” solo sale si la descripción no menciona a nadie; las de recursos (`references/`, `assets/`, `scripts/`) solo si hay palabras clave en tus respuestas; la de contexto cambia según el tipo de trabajo (software, comunitario, académico, laboratorio, varios). Cualquier pregunta se puede omitir o marcar como pendiente (sale como `TODO` en los archivos).
+4. **Propuesta:** `SKILL.md` editable y recursos adicionales solo si una respuesta los justifica, cada uno con su razón. Árbol de archivos, edición por archivo y origen de cada sección.
+5. **Ejemplos:** cómo invocarla, una petición que sí la activa y una que no. Plantilla editable armada con tus respuestas; es contenido ilustrativo y no se prueba ninguna activación. Opcionalmente se incluye en `SKILL.md`.
+6. **Revisión y aprobación:** todos los archivos, supuestos, pendientes, avisos y ejemplos. La descarga solo se habilita tras pulsar *Aprobar contenido*; cualquier cambio posterior anula la aprobación. Descarga en ZIP o archivo por archivo.
 
-Este checklist no significa que ya se haya realizado una prueba de usuario ni que todos los navegadores estén certificados.
+Las etapas se bloquean hasta cumplir lo previo (descripción válida → resumen aceptado → preguntas obligatorias respondidas o pendientes) y se puede volver atrás sin perder cambios.
 
-## Siguientes pasos
+### Borradores y ejemplo de demostración
 
-1. Probar el guardado en móvil y escritorio y registrar incidencias.
-2. Revisar las preguntas abiertas y definir qué datos del proyecto faltan.
-3. Añadir solo la siguiente función aprobada (por ejemplo, avanzar entre preguntas con estado explícito y guardado versionado).
-4. Diseñar generación/exportación solo después de validar el cuestionario, revisión humana y pruebas.
+- Autoguardado en `localStorage` (versión de esquema 2, con migración desde la 1), varios proyectos, renombrar, abrir, eliminar con confirmación, exportar/importar JSON validado (pide confirmación antes de reemplazar uno existente).
+- *Probar con ejemplo: organizar proyectos* (en “Proyectos y borradores”) carga solo opciones de demostración; los textos quedan en blanco con una sugerencia. No se guarda solo: se puede **Limpiar ejemplo y empezar una skill nueva** o **Guardar como proyecto**.
 
-## Seguridad y privacidad
+## Estructura
 
-No incluir tokens, contraseñas, claves API, datos personales ni borradores de usuarios en el repositorio. Los datos del navegador no se suben mediante esta función, pero otros usuarios del mismo perfil local podrían verlos. No se implementó autenticación ni cifrado local.
+```text
+index.html
+assets/vendor/bootstrap/   Bootstrap 5.3.3 (CSS y JS, copia local, licencia MIT)
+assets/css/                tokens, base, layout y components (identidad original) + app.css (tema y vistas)
+src/domain/                lógica pura: preguntas, intake, resumen, vacíos, arquitectura, generación, validación, ejemplos, aprobación, etapas
+src/storage/               persistencia en localStorage (inyectable)
+src/export/                escritor ZIP propio (método “store”, sin compresión)
+src/ui/                    DOM y vistas de cada etapa, proyectos, demo y modal
+scripts/serve.mjs          servidor estático local
+tests/                     pruebas con node:test
+docs/                      arquitectura, preguntas abiertas, pruebas de aceptación, referencias
+```
 
-## Referencias
+## Verificación de esta entrega
 
-Ver [`docs/referencias.md`](docs/referencias.md).
+Se endurecieron la recuperación del índice local, la validación de IDs y la reversión ante fallos parciales de guardado; el servidor de desarrollo limita métodos y rutas públicas. Se añadieron pruebas para esos casos. Las pruebas y el servidor deben ejecutarse en un equipo con Node.js 18+ (`npm test`, `npm start`); el entorno de preparación no incluye Node/npm, así que no se afirma que hayan pasado aquí. Ver la guía de ensayo.
+
+## Decisiones técnicas
+
+- JavaScript modular sin framework. Bootstrap solo para el aspecto y los componentes (rejilla, formularios, botones, alertas, acordeón y modal); la identidad visual del prototipo (tokens, barra lateral, tarjetas) se conserva.
+- Lógica pura separada de la interfaz; la interfaz no usa `innerHTML`.
+- ZIP propio de ~40 líneas en lugar de una biblioteca.
+- Las respuestas de preguntas que dejan de ser visibles se ignoran al generar.
+- La aprobación guarda una huella simple del contenido; si cambia un archivo, deja de valer. No es una medida de seguridad.
+
+## Limitaciones
+
+- La recomendación de separar en varias skills es solo un aviso: se exporta la skill principal.
+- El script propuesto es un esqueleto en Python que lanza `NotImplementedError`.
+- Los textos fijos de los archivos están en español, inglés, portugués y francés; lo que escribes se copia sin traducir.
+- Las reglas usan palabras clave en español; pueden fallar o dar falsos positivos.
+- La validación comprueba estructura, nombres, rutas y enlaces, no que la skill se active bien.
+- La descarga se inicia desde el navegador; la aplicación no puede confirmar dónde la guarda.
+- La prueba de navegador se ejecutó con un script de Playwright que no forma parte del repositorio (ver `docs/pruebas-de-aceptacion.md`); no se probó con lector de pantalla ni en navegadores distintos de Chromium.
+- No hay repositorio Git en este proyecto ni se hicieron commits.

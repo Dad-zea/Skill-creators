@@ -1,27 +1,22 @@
-# Pruebas de aceptación del prototipo visual
+# Pruebas de aceptación
 
-- [ ] Se entiende que la app está en fase de definición y no genera skills todavía.
-- [ ] Se distingue con claridad lo confirmado de lo pendiente.
-- [ ] La pregunta de entorno permite elegir Claude Code, Claude general, portabilidad o dejarlo sin resolver.
-- [ ] Se entiende que `SKILL.md` es obligatorio y que los directorios de recursos son opcionales.
-- [ ] La arquitectura recomendada explica sus razones y se puede cambiar.
-- [ ] La revisión y aprobación humana aparece antes de exportar.
-- [ ] La vista es usable en móvil y escritorio, con foco visible y etiquetas accesibles.
-- [ ] No se afirma que el botón “Guardar y continuar” persista o procese la respuesta: en este prototipo es solo visual.
+## Automáticas (`npm test`)
+Lógica pura (descripción, ramificación de preguntas, pendientes, resumen, ejemplos, aprobación, validación, importación y migración), almacenamiento con `localStorage` simulado y ZIP real abierto con `unzip -t`.
 
-## Pruebas de contenido para la siguiente iteración
+## Manuales en navegador (`npm start`)
+Probar al menos estos tres recorridos completos, de la descripción a la descarga:
 
-Usar tres solicitudes de distinta complejidad: una skill simple solo de instrucciones; una skill con referencias/plantillas; y una solicitud que parezca requerir subagente. Comprobar que el cuestionario no obliga a crear recursos innecesarios, pregunta por vacíos importantes y explica qué supuestos siguen sin confirmar.
+| Caso | Tipo de trabajo | Qué debe pasar |
+|---|---|---|
+| Aplicación web | Software | Pregunta de contexto de software; con guía y plantilla mencionadas, propone `references/consulta.md` y `assets/plantilla.md` |
+| Iniciativa comunitaria | Iniciativa comunitaria | Pregunta de contexto comunitario; sin señales de recursos, solo `SKILL.md`; una pregunta marcada como pendiente sale como TODO |
+| Laboratorio técnico | Laboratorio técnico | Pregunta de laboratorio; con “calcular” en los pasos, ofrece un script y propone `scripts/procesar.py` |
 
-
-## Pruebas de la iteración localStorage (por ejecutar)
-
-- [ ] Servir con `python -m http.server 8000`; cargar la página sin errores de módulos.
-- [ ] Guardar cada una de las cuatro opciones y verificar recuperación tras recargar el mismo origen.
-- [ ] Cambiar una respuesta y verificar aviso de cambios sin guardar.
-- [ ] Borrar el borrador, recargar y confirmar que no se restaura.
-- [ ] Comprobar mensaje de error si `localStorage` está bloqueado o lleno.
-- [ ] Verificar teclado, lector de pantalla mediante `role=status` y diseño móvil.
-- [ ] Confirmar que el navegador no realiza peticiones de red con contenido del borrador.
-
-Estado: la función está implementada, pero estos checks aún no se marcan como aprobados hasta probarla en un navegador.
+Comprobaciones comunes:
+- [ ] Descripción corta: no avanza, explica qué falta y conserva lo escrito.
+- [ ] No se puede entrar a las preguntas sin aceptar el resumen.
+- [ ] El botón de descarga no existe hasta aprobar; tras editar un archivo, la aprobación se anula.
+- [ ] El ZIP descargado se abre y contiene una carpeta con el nombre de la skill.
+- [ ] *Probar con ejemplo*: textos en blanco, nada guardado en el navegador, recargar descarta el ejemplo, *Limpiar ejemplo* pide confirmación.
+- [ ] Recargar conserva el proyecto; exportar/importar JSON; importar uno existente pide confirmación; eliminar pide confirmación.
+- [ ] Teclado: Tab recorre enlace de salto, etapas y controles con foco visible. Móvil (375 px): sin desplazamiento horizontal.
