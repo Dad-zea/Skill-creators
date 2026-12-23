@@ -1,0 +1,15 @@
+# Normalizar finales de línea a LF en el repositorio.
+* text=auto eol=lf
+
+# Archivos que deben conservarse exactamente como están (binarios).
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.zip binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.eot binary
