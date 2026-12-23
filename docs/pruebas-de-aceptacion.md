@@ -11,6 +11,9 @@ Probar al menos estos tres recorridos completos, de la descripción a la descarg
 | Aplicación web | Software | Pregunta de contexto de software; con guía y plantilla mencionadas, propone `references/consulta.md` y `assets/plantilla.md` |
 | Iniciativa comunitaria | Iniciativa comunitaria | Pregunta de contexto comunitario; sin señales de recursos, solo `SKILL.md`; una pregunta marcada como pendiente sale como TODO |
 | Laboratorio técnico | Laboratorio técnico | Pregunta de laboratorio; con “calcular” en los pasos, ofrece un script y propone `scripts/procesar.py` |
+| Ciberseguridad defensiva | Ciberseguridad | Solo preguntas defensivas (sistema, objetivo, evidencia, acceso, informe); no preguntas ofensivas |
+| Ciberseguridad ofensiva | Ciberseguridad | Solo preguntas ofensivas (sistema autorizado, autorización y alcance, activos, reglas, informe); advierte que solo aplica a sistemas propios/laboratorios/autorizados y no asume autorización |
+| Ciberseguridad ambas | Ciberseguridad | Preguntas de ambos grupos, por separado, sin combinar permisos ni procedimientos |
 
 Comprobaciones comunes:
 - [ ] Descripción corta: no avanza, explica qué falta y conserva lo escrito.

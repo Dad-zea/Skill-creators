@@ -45,6 +45,19 @@ export function parseImport(text) {
     }
     return out;
   };
+  // Mapas de texto libre con claves y valores acotados (sección editada / decisión de alcance).
+  // No se aceptan propiedades no texto ni tamajos ilimitados.
+  const textMap = (m, label, maxKey, maxVal) => {
+    const out = {};
+    if (m === undefined) return out;
+    if (!isObj(m)) throw new Error(`"${label}" inválido.`);
+    for (const [k, v] of Object.entries(m)) {
+      if (typeof k !== 'string' || !k.trim() || k.length > maxKey) throw new Error(`Clave inválida en ${label}: ${String(k).slice(0, 40)}`);
+      if (typeof v !== 'string' || v.length > maxVal) throw new Error(`Valor inválido o demasiado largo en ${label}: ${k}`);
+      out[k] = v;
+    }
+    return out;
+  };
   try {
     const excluded = p.excluded === undefined ? [] : p.excluded;
     if (!Array.isArray(excluded) || !excluded.every((x) => typeof x === 'string' && !checkPath(x))) return { ok: false, error: '"excluded" inválido.' };
@@ -54,6 +67,8 @@ export function parseImport(text) {
       pending: Object.fromEntries(Object.keys(isObj(p.pending) ? p.pending : {}).filter((k) => QUESTION_IDS.has(k) && p.pending[k] === true).map((k) => [k, true])),
       examples: strMap(p.examples, ['invoke', 'activate', 'noActivate']), includeExamples: p.includeExamples === true,
       approval: isObj(p.approval) && typeof p.approval.hash === 'string' && p.approval.hash.length <= 40 ? { hash: p.approval.hash, at: Number.isFinite(p.approval.at) ? p.approval.at : now } : null,
+      sectionEdits: textMap(p.sectionEdits, 'sectionEdits', 200, MAX_ANSWER),
+      scopeDecisions: textMap(p.scopeDecisions, 'scopeDecisions', 100, 100),
       seen: Object.fromEntries(['proposal', 'examples'].filter((k) => isObj(p.seen) && p.seen[k] === true).map((k) => [k, true])),
       stage: STAGES.includes(p.stage) ? p.stage : 'intake' } };
   } catch (e) { return { ok: false, error: e.message }; }

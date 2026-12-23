@@ -32,9 +32,11 @@ Los borradores quedan en el almacenamiento local de ese navegador y origen. Si b
 8. Descarga el ZIP y ábrelo para comprobar que incluye la carpeta de la skill y sus archivos.
 9. Edita una sección de SKILL.md en la revisión y comprueba que el texto se conserva; edita después de aprobar y comprueba que la aprobación se invalida y hay que aprobar de nuevo para descargar.
 10. Guarda un proyecto, recarga la página y confirma que puedes reabrir el borrador. Prueba también exportar e importar un JSON.
-11. Repite un recorrido con una skill propia para confirmar que el ejemplo no es obligatorio.
-10. Guarda un proyecto, recarga la página y confirma que puedes reabrir el borrador. Prueba también exportar e importar un JSON.
-11. Repite un recorrido con una skill propia para confirmar que el ejemplo no es obligatorio.
+11. **Ciberseguridad:** elige el tipo de trabajo Ciberseguridad y cada enfoque (defensiva, ofensiva autorizada, ambas). Verifica que solo aparecen las preguntas del enfoque elegido, que el enfoque ofensivo advierte que solo aplica a sistemas propios/laboratorios/autorizados y que no se asume autorización, y que "ambos" mantiene los alcances separados.
+12. **Persistencia de ediciones y decisiones:** edita una sección en la revisión final, registra una decisión de alcance, guarda, recarga, reabre y exporta/importa el borrador. Confirma que la edición y la decisión siguen presentes y que se muestra el contenido editado.
+13. **Validación del contenido final:** aprueba una skill sin conflictos; luego añade a una sección o al SKILL.md completo una instrucción que contradiga "solo analizar/no modificar". Comprueba que se detecta en el contenido final, se invalida la aprobación y se bloquean el ZIP y las descargas individuales. Corrige el texto, aprueba de nuevo y verifica que la descarga contiene la versión corregida.
+14. **Resolución explícita:** crea una contradicción, verifica que ninguna opción esté elegida inicialmente, selecciona cuál instrucción prevalece y confirma que el SKILL.md resultante refleja esa decisión. El detector debe dejar de encontrar el conflicto únicamente si el contenido ya no se contradice. Recarga el borrador y confirma que la elección y el contenido persisten. Si el conflicto sigue en el texto, aprobación y descarga deben continuar bloqueadas.
+15. Repite un recorrido con una skill propia para confirmar que el ejemplo no es obligatorio.
 
 ## Ejecutar las pruebas automatizadas
 

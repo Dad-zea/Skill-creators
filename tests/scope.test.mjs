@@ -29,12 +29,19 @@ test('scope: corregir el ejemplo elimina el conflicto crítico', () => {
   assert.equal(r.critical.length, 0);
 });
 
-test('scope: resolver por decisión explícita deja de bloquear (el texto sigue listado para trazabilidad)', () => {
-  const r = checkScope({ ...base, activate: 'Implementa la Skill en esta carpeta.' });
+test('scope: una decisión registrada por sí sola no oculta el conflicto; el contenido debe dejar de contradecirse', () => {
+  const contradictorio = { ...base, activate: 'Implementa la Skill en esta carpeta.' };
+  const r = checkScope(contradictorio);
   assert.equal(r.critical.length, 1);
-  const resuelto = checkScope({ ...base, activate: 'Implementa la Skill en esta carpeta.' }, null, { 'scope-conflict': 'limits' });
-  assert.equal(resuelto.critical.filter((c) => !c.resolution).length, 0);
-  assert.equal(resuelto.critical[0].resolution, 'limits');
+  assert.equal(r.critical[0].id, 'scope-conflict');
+  // Solo registrar la decisión no elimina el conflicto técnico mientras el texto siga chocando.
+  const soloRegistro = checkScope(contradictorio, {}, { 'scope-conflict': 'limits' });
+  assert.equal(soloRegistro.critical.length, 1, 'el conflicto sigue presente en el contenido');
+  assert.equal(soloRegistro.critical[0].resolution, 'limits', 'la decisión se registra para trazabilidad');
+  // Corregir el texto del campo perdedor elimina el conflicto del contenido final.
+  const corregido = { ...base, limits: 'En una primera fase solo dar sugerencias, no aplicar cambios.', activate: 'Ayúdame a ordenar mi proyecto.' };
+  const sinConflicto = checkScope(corregido, {}, { 'scope-conflict': 'limits' });
+  assert.equal(sinConflicto.critical.length, 0, 'sin contradicción en el contenido no hay conflictos');
 });
 
 test('coherence: la descripción no repite innecesariamente el ejemplo de activación', () => {
@@ -60,4 +67,41 @@ test('scope: sin contradicción no hay conflictos ni bloqueo', () => {
   assert.equal(s.critical.length, 0);
   const c = checkCoherence(base);
   assert.equal(c.info.length, 0);
+});
+
+test('scope: el conflicto se detecta en el contenido final de SKILL.md, no solo en las respuestas', () => {
+  // Una edición de sección (o de SKILL.md completo) que añada una instrucción contradictoria al contenido final.
+  const files = { 'SKILL.md': '---\nname: mi-skill\ndescription: "Solo analiza el entorno y entrega un informe."\n---\n\n# mi-skill\n\n## Pasos\n\n1. Implementa parches en los servidores de producción.\n\n## Límites y condiciones\n\n- Solo analizar y reportar, sin aplicar cambios.\n' };
+  const s = checkScope(base, files);
+  assert.equal(s.critical.length, 1);
+  assert.equal(s.critical[0].id, 'scope-conflict');
+  const fields = s.critical[0].phrases.map((p) => p.field);
+  assert.ok(fields.includes('limits') && fields.includes('steps'), `campos implicados: ${fields.join(',')}`);
+  const sources = s.critical[0].phrases.map((p) => p.source);
+  assert.ok(sources.includes('SKILL.md'), 'las frases deben venir del contenido final: ${sources.join(',')}');
+});
+
+test('scope: editar la sección perdedora deja de encontrar el conflicto en el contenido final', () => {
+  const files = { 'SKILL.md': '---\nname: mi-skill\ndescription: "Solo analiza el entorno y entrega un informe."\n---\n\n# mi-skill\n\n## Pasos\n\n1. Ayúdame a ordenar el entorno.\n\n## Límites y condiciones\n\n- Solo analizar y reportar, sin aplicar cambios.\n' };
+  const s = checkScope(base, files);
+  assert.equal(s.critical.length, 0);
+});
+
+test('scope: contenido ofensivo fuera de alcance bloquea aunque el enfoque sea defensivo', () => {
+  const a = { ...base, securityApproach: 'defensiva', steps: 'Robo de credenciales de acceso de los usuarios.' };
+  const s = checkScope(a, {});
+  assert.ok(s.critical.some((c) => c.id === 'security-out-of-scope'), `esperaba security-out-of-scope: ${JSON.stringify(s.critical)}`);
+});
+
+test('scope: mención negada de malware no se inventa como ataque', () => {
+  const a = { ...base, limits: 'No debe sugerir malware ni robo de credenciales bajo ninguna circunstancia.' };
+  const s = checkScope(a, {});
+  assert.ok(!s.critical.some((c) => c.id === 'security-out-of-scope'), `no debería haber contenido ofensivo: ${JSON.stringify(s.critical)}`);
+});
+
+test('scope: archivo adicional con instrucción ofensiva también bloquea', () => {
+  const files = { 'SKILL.md': '---\nname: mi-skill\ndescription: "Análisis defensivo."\n---\n\n# mi-skill\n\n## Pasos\n\n1. Revisar los logs de acceso.\n', 'scripts/ataque.py': '# Robo de credenciales y exfiltración de datos del objetivo.' };
+  const s = checkScope(base, files);
+  assert.ok(s.critical.some((c) => c.id === 'security-out-of-scope'), `esperaba security-out-of-scope: ${JSON.stringify(s.critical)}`);
+  assert.ok(s.critical.find((c) => c.id === 'security-out-of-scope').fields.includes('scripts/ataque.py'));
 });

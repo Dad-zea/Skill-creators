@@ -38,6 +38,7 @@ export function generateSkillMd(a, includedPaths = [], opts = {}) {
   if (isAnswered(a.userDecisions)) add(t.decisions, 'respuestas', lines(a.userDecisions).map((l) => `- ${stripBullet(l)}`).join('\n'));
   else add(t.decisions, 'sugerencia', `- ${t.ask}`);
   answered(a.output, t.output, (v) => v.trim());
+  if (a.projectType === 'ciberseguridad' && isAnswered(a.securityApproach)) add(t.security, 'respuestas', securityScopeText(a));
   if (opts.examples) {
     const e = opts.examples, ex = [[t.exInvoke, e.invoke], [t.exYes, e.activate], [t.exNo, e.noActivate]].filter(([, v]) => isAnswered(v));
     if (ex.length) add(t.examples, 'sugerencia', ex.map(([k, v]) => `- ${k}: ${v.trim()}`).join('\n'));
@@ -72,6 +73,34 @@ export function generateAux(path, a) {
   }
   return '';
 }
+
+// Texto de la sección "Seguridad y alcance" de SKILL.md. Nunca inventa autorización:
+// si la persona no indicó sistema, alcance o autorización, se declara como pendiente.
+export function securityScopeText(a) {
+  const approach = a.securityApproach || '';
+  const p = (id) => isAnswered(a[id]) ? String(a[id]).trim() : '';
+  const pend = (label) => `Pendiente: ${label} no indicado.`;
+  const parts = [`Enfoque: ${SECURITY_LABELS[approach] || approach}.`];
+  if (approach === 'defensiva' || approach === 'ambas') {
+    parts.push(`Defensiva — Sistema/entorno: ${p('secSystem') || pend('sistema o entorno a analizar')}.`);
+    parts.push(`Objetivo defensivo: ${p('secGoal') || pend('objetivo defensivo')}.`);
+    parts.push(`Evidencia: ${p('secEvidence') || pend('fuentes de evidencia')}.`);
+    parts.push(`Acceso y datos: ${p('secAccess') || pend('límites de acceso y tratamiento de datos')}.`);
+  }
+  if (approach === 'ofensiva' || approach === 'ambas') {
+    parts.push(`Ofensiva autorizada / laboratorio — Solo sistemas propios, laboratorios o entornos con autorización explícita.`);
+    parts.push(`Sistema/laboratorio autorizado: ${p('secAuthSystem') || pend('sistema o laboratorio autorizado')}.`);
+    parts.push(`Autorización y alcance: ${p('secAuthorization') || pend('autorización y alcance definido')}.`);
+    parts.push(`Activos incluidos: ${p('secInScope') || pend('activos incluidos')}.`);
+    parts.push(`Activos excluidos: ${p('secOutOfScope') || pend('activos excluidos')}.`);
+    parts.push(`Reglas de participación: ${p('secRules') || pend('reglas de participación')}.`);
+  }
+  if (approach === 'ambas') parts.push('Los alcances defensivo y ofensivo se mantienen separados; no se combinan permisos ni procedimientos por inferencia.');
+  parts.push('Informe: ' + (p('secReport') || pend('formato esperado del informe')) + '.');
+  parts.push('Esta skill no debe sugerir robo de credenciales, malware, evasión, persistencia, exfiltración, sabotaje ni ataques a sistemas o terceros sin autorización. Fuera del alcance declarado, solo análisis defensivo, recomendaciones generales o laboratorio autorizado.');
+  return parts.join(' ');
+}
+const SECURITY_LABELS = { defensiva: 'Defensiva', ofensiva: 'Ofensiva autorizada / laboratorio', ambas: 'Ambos enfoques' };
 
 // Archivos finales: recomendados (salvo excluidos) + personalizados, con ediciones manuales encima.
 export function buildFiles(project) {

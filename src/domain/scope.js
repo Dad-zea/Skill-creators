@@ -1,12 +1,17 @@
-// Reglas deterministas de detección de contradicciones de alcance.
-// NO es comprensión semántica: busca frases clave en campos concretos.
-// Puede dar falsos positivos o negativos, por eso requiere revisión humana
-// y nunca se resuelve solo por "verlo": hay que editar el texto o decidir
-// explícitamente qué instrucción prevalece.
+// Reglas deterministas de detección de contradicciones de alcance y de contenido fuera de alcance.
+// NO es comprensión semántica: busca frases clave en la versión final efectiva
+// (los archivos que se aprobarán y descargarán), no solo en las respuestas originales.
+// Puede dar falsos positivos o negativos; requiere revisión humana y nunca se resuelve solo
+// registrando una decisión: el conflicto desaparece solo cuando el contenido deja de contradecirse.
+import { T } from './i18n.js';
 
 const SOLO_ANALIZAR = /analiz[a-z]*|suger[a-z]*|recomend[a-z]*|no (crear|modificar|editar|ejecutar|publicar)[a-z]*|solo (informe|decir|mostrar|analizar)[a-z]*|sin (aplicar|hacer) cambios[a-z]*|sin modificar[a-z]*|solo dar sugerencias[a-z]*/i;
 const HACE_ACCION = /implement[a-z]*|crear[a-z]*|editar[a-z]*|modificar[a-z]*|ejecutar[a-z]*|publicar[a-z]*|aplicar cambios[a-z]*|escrib[a-z]* (archivos?|c[oó]digo)[a-z]*|generar archivo[a-z]*|hacer cambios[a-z]*|aplicar[a-z]* cambios/i;
 const NEGADO = /(^|[\s.;:])(no|sin|nunca|jamás|ni|tampoco)(\s+|$)/i;
+
+// Contenido ofensivo claramente fuera de alcance: nunca se genera ni aprueba,
+// incluso si aparece en forma negada ("no debe sugerir malware" no cuenta como ataque).
+const OFENSIVE_REAL = /robo (de )?(credencial|contrase[a-z]*|clave)|phishing|malware|troyano|ransomware|evad[a-z]*|persist[a-z]*|exfiltra[a-z]*|sabotaj[a-z]*|ataque a|inyecci[oó]n sql|fuerza bruta|denegaci[oó]n de servicio|explotar vulnerabilidad/i;
 
 const FIELDS = [
   { id: 'purpose', label: 'Propósito / descripción', key: 'purpose' },
@@ -17,13 +22,23 @@ const FIELDS = [
   { id: 'notActivate', label: 'Ejemplo de no activación', key: 'notActivate' },
 ];
 
+// Título de sección de SKILL.md por campo, en los idiomas disponibles.
+const SECTION_TITLES = {};
+for (const lang of Object.values(T)) {
+  SECTION_TITLES[lang.purpose] = 'purpose';
+  SECTION_TITLES[lang.when] = 'activate';
+  SECTION_TITLES[lang.not] = 'notActivate';
+  SECTION_TITLES[lang.steps] = 'steps';
+  SECTION_TITLES[lang.limits] = 'limits';
+  SECTION_TITLES[lang.output] = 'output';
+}
+
 function get(a, key) {
   if (key === 'purpose') return String(a.purpose || a.description || '');
   return String(a[key] || '');
 }
 
 // Devuelve el primer match de `re` que no esté precedido por una negación (no / sin / nunca / jamás).
-// Las reglas son de palabras clave: "no modificar" no es una acción de modificar.
 function matchNonNegated(text, re) {
   const rx = new RegExp(re.source, 'gi');
   let m;
@@ -41,26 +56,78 @@ function phraseOf(text, re, nonNegated = false) {
   return mm ? mm[0].trim().slice(0, 180) : '';
 }
 
-// Conflicto crítico: "solo analizar / no modificar" choca con "implementar / crear / editar / ejecutar / publicar".
-// Devuelve entradas con frases concretas y el campo de cada una. `resolutions` permite marcar una resolución
-// explícita del usuario (id → campo que prevalece), pero no elimina el conflicto técnico mientras el texto siga chocando.
-export function checkScope(a, files, resolutions = {}) {
+// Parsea "## Título" de SKILL.md y devuelve título → cuerpo.
+export function skillMdSections(md) {
+  const sections = {};
+  let current = null;
+  const lines = [];
+  const flush = () => { if (current !== null) sections[current] = lines.join('\n').replace(/\n*$/, ''); };
+  for (const line of String(md || '').split(/\n/)) {
+    const m = /^##\s+(.+)$/.exec(line);
+    if (m) { flush(); current = m[1].trim(); lines.length = 0; continue; }
+    if (current !== null) lines.push(line);
+  }
+  flush();
+  return sections;
+}
+
+function snippet(text, re) {
+  const m = matchNonNegated(text, re);
+  if (!m) return '';
+  const start = Math.max(0, text.lastIndexOf('.', m.index) + 1);
+  const end = text.indexOf('.', m.index + 1);
+  const slice = end < 0 ? text.slice(start) : text.slice(start, end + 1);
+  return slice.trim().slice(0, 160);
+}
+
+// Analiza la versión final efectiva: respuestas y los archivos que se aprobarán y descargarán.
+// `resolutions` solo se registra para trazabilidad; no oculta un conflicto que siga en el contenido.
+export function checkScope(a, files = {}, resolutions = {}) {
+  const f = files || {};
   const critical = [], info = [];
-  const byField = FIELDS.map((f) => ({ ...f, text: get(a, f.key) }));
-  const solo = byField.filter((f) => SOLO_ANALIZAR.test(f.text));
-  const accion = byField.filter((f) => matchNonNegated(f.text, HACE_ACCION) !== null);
+  const sections = skillMdSections(f['SKILL.md'] || '');
+
+  const byField = FIELDS.map((f) => {
+    let text = null, source = 'respuestas';
+    for (const title of Object.keys(sections)) {
+      if (SECTION_TITLES[title] === f.key) { text = sections[title]; source = 'SKILL.md'; break; }
+    }
+    if (text === null) text = get(a, f.key);
+    return { ...f, text, source };
+  });
+
+  const solo = [], accion = [];
+  for (const f of byField) {
+    const m = matchNonNegated(f.text, SOLO_ANALIZAR);
+    if (m) solo.push({ field: f.key, label: f.label, phrase: phraseOf(f.text, SOLO_ANALIZAR), source: f.source, kind: 'solo' });
+    const ma = matchNonNegated(f.text, HACE_ACCION);
+    if (ma) accion.push({ field: f.key, label: f.label, phrase: phraseOf(f.text, HACE_ACCION, true), source: f.source, kind: 'accion' });
+  }
 
   if (solo.length && accion.length) {
-    const phrases = [
-      ...solo.map((f) => ({ field: f.id, label: f.label, phrase: phraseOf(f.text, SOLO_ANALIZAR) })),
-      ...accion.map((f) => ({ field: f.id, label: f.label, phrase: phraseOf(f.text, HACE_ACCION, true) })),
-    ];
     critical.push({
       id: 'scope-conflict',
       msg: 'La skill dice "solo analizar / no modificar" en algunos campos, pero también pide "implementar / crear / editar / ejecutar / publicar" en otros.',
-      fields: [...new Set([...solo.map((f) => f.id), ...accion.map((f) => f.id)])],
-      phrases,
+      fields: [...new Set([...solo.map((p) => p.field), ...accion.map((p) => p.field)])],
+      phrases: [...solo, ...accion],
       resolution: resolutions['scope-conflict'] || null,
+    });
+  }
+
+  // Seguridad: contenido ofensivo contra sistemas o terceros, fuera del alcance autorizado.
+  const allTexts = byField.map((f) => ({ text: f.text, field: f.key, label: f.label, source: f.source }));
+  for (const [path, content] of Object.entries(f)) {
+    if (path === 'SKILL.md' || typeof content !== 'string') continue;
+    if (content.trim()) allTexts.push({ text: content, field: path, label: path, source: 'archivo' });
+  }
+  const hits = allTexts.filter((t) => matchNonNegated(t.text, OFENSIVE_REAL) !== null);
+  if (hits.length) {
+    critical.push({
+      id: 'security-out-of-scope',
+      msg: 'El contenido final incluye acciones ofensivas contra sistemas o terceros (por ejemplo robo de credenciales, malware, evasión, persistencia, exfiltración o sabotaje) que superan el alcance autorizado. Limita la propuesta a análisis defensivo, recomendaciones generales o laboratorio autorizado con alcance definido.',
+      fields: [...new Set(hits.map((h) => h.field))],
+      phrases: hits.map((h) => ({ field: h.field, label: h.label, phrase: snippet(h.text, OFENSIVE_REAL), source: h.source })),
+      resolution: null,
     });
   }
 

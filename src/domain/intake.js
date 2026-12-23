@@ -4,6 +4,7 @@ export const PROJECT_TYPES = [
   { value: 'community', label: 'Iniciativa comunitaria' },
   { value: 'academic', label: 'Proyecto académico' },
   { value: 'lab', label: 'Laboratorio técnico' },
+  { value: 'ciberseguridad', label: 'Ciberseguridad' },
   { value: 'mixed', label: 'Varios tipos o cualquiera' },
   { value: 'none', label: 'No aplica / otro' },
 ];

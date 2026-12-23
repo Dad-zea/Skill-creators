@@ -12,7 +12,15 @@ export const TARGETS = [
 ];
 export const LANGS = [{ value: 'es', label: 'Español' }, { value: 'en', label: 'English' }, { value: 'pt', label: 'Português' }, { value: 'fr', label: 'Français' }];
 export const DOMAIN_IDS = ['dSoftware', 'dCommunity', 'dAcademic', 'dLab', 'dMixed'];
+export const SECURITY_IDS = ['securityApproach', 'secSystem', 'secGoal', 'secEvidence', 'secAccess', 'secReport', 'secAuthSystem', 'secAuthorization', 'secInScope', 'secOutOfScope', 'secRules'];
+export const SECURITY_APPROACHES = [
+  { value: 'defensiva', label: 'Defensiva', help: 'Hardening, monitoreo, detección, respuesta a incidentes, gestión de vulnerabilidades, revisión de controles y análisis de evidencias autorizadas.' },
+  { value: 'ofensiva', label: 'Ofensiva autorizada / laboratorio', help: 'Solo pruebas controladas en sistemas propios, laboratorios o entornos con autorización explícita y alcance definido. Elegir esta opción no asume que tienes autorización.' },
+  { value: 'ambas', label: 'Ambos enfoques', help: 'Mantiene separados el alcance defensivo y el ofensivo; no combina permisos ni procedimientos por inferencia.' },
+];
+const isSecurity = (a) => a.projectType === 'ciberseguridad';
 const type = (v) => (a) => a.projectType === v;
+const secApproach = (v) => (a) => a.projectType === 'ciberseguridad' && a.securityApproach === v;
 
 export const QUESTIONS = [
   { id: 'user', short: 'Quién la usará y en qué contexto', type: 'textarea', required: true, label: '¿Quién usará la skill y en qué contexto?', help: 'Se pregunta porque tu descripción no menciona a quién va dirigida.', showIf: (a) => !hasAudienceCue(a.description || a.purpose) },
@@ -27,6 +35,17 @@ export const QUESTIONS = [
   { id: 'dAcademic', type: 'textarea', label: 'Proyecto académico: ¿qué entregables, fechas, normas de citación o evaluadores existen?', help: 'Opcional. Aparece porque indicaste proyecto académico.', showIf: type('academic') },
   { id: 'dLab', type: 'textarea', label: 'Laboratorio técnico: ¿qué equipos, condiciones de seguridad y registros de resultados deben considerarse?', help: 'Opcional. Aparece porque indicaste laboratorio técnico.', showIf: type('lab') },
   { id: 'dMixed', type: 'textarea', label: 'Varios tipos de proyecto: ¿qué cambia entre ellos y qué debe preguntar la skill primero?', help: 'Opcional. Aparece porque indicaste varios tipos o cualquiera.', showIf: type('mixed') },
+  { id: 'securityApproach', type: 'choice', options: SECURITY_APPROACHES, required: true, label: '¿Qué enfoque de ciberseguridad tiene esta skill?', help: 'El enfoque ofensivo solo aplica a sistemas propios, laboratorios o entornos con autorización explícita y alcance definido. Elegir esta categoría no asume que tienes autorización.', showIf: isSecurity },
+  { id: 'secSystem', type: 'textarea', label: 'Sistema o entorno que se analizará', required: true, help: 'Sistema, red o entorno objeto del análisis defensivo.', showIf: (a) => secApproach('defensiva')(a) || secApproach('ambas')(a) },
+  { id: 'secGoal', type: 'textarea', label: 'Objetivo defensivo', required: true, help: 'Por ejemplo: hardening, monitoreo, detección, respuesta a incidentes, gestión de vulnerabilidades o revisión de controles.', showIf: (a) => secApproach('defensiva')(a) || secApproach('ambas')(a) },
+  { id: 'secEvidence', type: 'textarea', label: 'Fuentes de evidencia disponibles', help: 'Registros, reportes de vulnerabilidades, capturas u otras evidencias autorizadas.', showIf: (a) => secApproach('defensiva')(a) || secApproach('ambas')(a) },
+  { id: 'secAccess', type: 'textarea', label: 'Límites de acceso y tratamiento de datos', help: 'Qué datos se pueden tocar, quién accede y cómo se protegen.', showIf: (a) => secApproach('defensiva')(a) || secApproach('ambas')(a) },
+  { id: 'secReport', type: 'textarea', label: 'Formato esperado del informe', help: 'Estructura y alcances del informe de seguridad.', showIf: (a) => !!a.securityApproach },
+  { id: 'secAuthSystem', type: 'textarea', label: 'Sistema o laboratorio autorizado', help: 'Solo sistemas propios, laboratorios o entornos con autorización explícita y alcance definido.', showIf: (a) => secApproach('ofensiva')(a) || secApproach('ambas')(a) },
+  { id: 'secAuthorization', type: 'textarea', label: 'Autorización y alcance definido', required: true, help: '¿Quién autorizó, qué cubre y hasta cuándo es válida la autorización?', showIf: (a) => secApproach('ofensiva')(a) || secApproach('ambas')(a) },
+  { id: 'secInScope', type: 'textarea', label: 'Activos incluidos', help: 'Sistemas, redes o archivos dentro del alcance de la prueba.', showIf: (a) => secApproach('ofensiva')(a) || secApproach('ambas')(a) },
+  { id: 'secOutOfScope', type: 'textarea', label: 'Activos excluidos', help: 'Qué está expresamente fuera de alcance.', showIf: (a) => secApproach('ofensiva')(a) || secApproach('ambas')(a) },
+  { id: 'secRules', type: 'textarea', label: 'Reglas de participación y restricciones', help: 'Horarios, herramientas permitidas, entregables y límites de la prueba.', showIf: (a) => secApproach('ofensiva')(a) || secApproach('ambas')(a) },
   { id: 'materials', type: 'textarea', label: '¿Hay ejemplos, referencias o materiales disponibles?', help: 'Opcional. Describe o pega lo que tengas; no se descarga ni ejecuta nada.' },
   { id: 'hasKnowledge', short: 'Si necesita conocimiento de consulta', type: 'choice', options: YN, required: true, label: '¿Necesita consultar conocimiento largo que no cabe en SKILL.md?', help: 'Aparece porque mencionaste referencias, guías o similares.',
     showIf: (a) => /referenc|gu[ií]a|norma|cat[aá]logo|document|manual|ejemplo|glosario/i.test(text(a, 'materials', 'steps')) },
