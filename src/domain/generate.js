@@ -11,10 +11,13 @@ const todo = (t, what) => `TODO (${t.pending}): ${what}`;
 export function skillName(a) { return deriveName(a.skillName, a.purpose); }
 
 export function describe(a) {
+  // Descripción breve del frontmatter: capacidad y contexto de activación, sin copiar ejemplos completos.
   const t = tr(a.language);
   const first = clean(firstSentence(a.purpose));
-  const parts = [first ? `${first}.` : '', isAnswered(a.activate) ? `${t.use} ${clean(a.activate)}.` : '', isAnswered(a.notActivate) ? `${t.notUse} ${clean(a.notActivate)}.` : ''];
-  return parts.filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+  const act = isAnswered(a.activate) ? firstSentence(clean(a.activate)) : '';
+  const not = isAnswered(a.notActivate) ? firstSentence(clean(a.notActivate)) : '';
+  const parts = [first ? `${first}.` : '', act ? `${t.use} ${act}.` : '', not ? `${t.notUse} ${not}.` : ''];
+  return parts.filter(Boolean).join(' ').replace(/\s+/g, ' ').trim().slice(0, 200);
 }
 
 export function generateSkillMd(a, includedPaths = [], opts = {}) {
@@ -43,9 +46,20 @@ export function generateSkillMd(a, includedPaths = [], opts = {}) {
   const res = includedPaths.filter((p) => p !== 'SKILL.md').map((p) => `- ${labels[Object.keys(labels).find((k) => p.startsWith(k))] || ''}: [${p}](${p})`.replace('- : ', '- '));
   if (res.length) add(t.res, 'sugerencia', res.join('\n'));
 
-  const fm = ['---', `name: ${name}`, `description: ${JSON.stringify(describe(a))}`, '---', ''].join('\n');
-  const body = [`# ${name}`, '', ...sections.flatMap((s) => [`## ${s.title}`, '', s.body, ''])].join('\n');
-  return { content: `${fm}\n${body}`.replace(/\n{3,}/g, '\n\n'), sections: sections.map(({ title, origin }) => ({ title, origin })) };
+  const description = describe(a);
+  const content = renderSkillMd(name, description, sections);
+  return { content, description, sections: sections.map(({ title, origin, body }) => ({ title, origin, body })) };
+}
+
+// Arma el contenido de SKILL.md a partir de secciones con cuerpo. `edits` (título → texto) permite
+// editar secciones individuales en la revisión final sin volver a etapas anteriores.
+export function renderSkillMd(name, description, sections, edits = {}) {
+  const fm = ['---', `name: ${name}`, `description: ${JSON.stringify(description)}`, '---', ''].join('\n');
+  const body = [`# ${name}`, '', ...sections.map((s) => {
+    const text = edits[s.title] != null ? String(edits[s.title]) : (s.body || '').trim();
+    return [`## ${s.title}`, '', text, ''].join('\n');
+  })].join('\n');
+  return `${fm}\n${body}`.replace(/\n{3,}/g, '\n\n').trimEnd() + '\n';
 }
 
 export function generateAux(path, a) {

@@ -28,9 +28,11 @@ Los borradores quedan en el almacenamiento local de ese navegador y origen. Si b
 4. Cambia el resumen y confirma que puedes aceptarlo sin preguntas repetidas.
 5. Edita `SKILL.md` y los tres ejemplos; vuelve a etapas anteriores y comprueba que los cambios se conservan.
 6. Revisa los archivos propuestos y sus razones; no deberían aparecer recursos sin justificación.
-7. En la revisión, verifica que la descarga no esté disponible hasta pulsar **Aprobar contenido**.
+7. En la revisión, verifica que la descarga no esté disponible hasta pulsar **Aprobar contenido**, y que no se apruebe ni descargue mientras haya conflictos de alcance críticos sin resolver (por ejemplo: "solo analizar/no modificar" junto con un ejemplo de "implementar/crear/editar").
 8. Descarga el ZIP y ábrelo para comprobar que incluye la carpeta de la skill y sus archivos.
-9. Edita un archivo después de aprobar y comprueba que la aprobación se invalida.
+9. Edita una sección de SKILL.md en la revisión y comprueba que el texto se conserva; edita después de aprobar y comprueba que la aprobación se invalida y hay que aprobar de nuevo para descargar.
+10. Guarda un proyecto, recarga la página y confirma que puedes reabrir el borrador. Prueba también exportar e importar un JSON.
+11. Repite un recorrido con una skill propia para confirmar que el ejemplo no es obligatorio.
 10. Guarda un proyecto, recarga la página y confirma que puedes reabrir el borrador. Prueba también exportar e importar un JSON.
 11. Repite un recorrido con una skill propia para confirmar que el ejemplo no es obligatorio.
 
