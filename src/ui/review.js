@@ -140,7 +140,7 @@ export function renderReview(ctx) {
     return h('div', { class: 'border rounded-3 p-3 mb-3 section-card' },
       h('div', { class: 'd-flex justify-content-between align-items-start mb-2' },
         h('div', {}, h('h4', { class: 'h6 mb-1' }, s.title), ' ', originBadge(s.origin)),
-        controls)),
+        controls),
       textarea);
   };
 
@@ -154,8 +154,8 @@ export function renderReview(ctx) {
       : h('pre', { class: 'review-pre', tabindex: '0', 'aria-label': `Contenido de ${p}` }, files[p]);
     return h('div', { class: 'accordion-item' },
       h('h3', { class: 'accordion-header' }, h('button', { class: 'accordion-button collapsed', type: 'button', 'data-bs-toggle': 'collapse', 'data-bs-target': `#acc-${i}`, 'aria-expanded': 'false', 'aria-controls': `acc-${i}` }, `${name}/${p}`)),
-      h('div', { id: `acc-${i}`, class: 'accordion-collapse collapse', 'data-bs-parent': '#files-acc' }, h('div', { class: 'accordion-body' }, body))));
-  });
+      h('div', { id: `acc-${i}`, class: 'accordion-collapse collapse', 'data-bs-parent': '#files-acc' }, h('div', { class: 'accordion-body' }, body)));
+  }));
 
   const conflictBlocks = critical.map((c) => {
     if (c.id === 'security-out-of-scope') {

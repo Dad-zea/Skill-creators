@@ -100,8 +100,12 @@ export function checkScope(a, files = {}, resolutions = {}) {
   for (const f of byField) {
     const m = matchNonNegated(f.text, SOLO_ANALIZAR);
     if (m) solo.push({ field: f.key, label: f.label, phrase: phraseOf(f.text, SOLO_ANALIZAR), source: f.source, kind: 'solo' });
-    const ma = matchNonNegated(f.text, HACE_ACCION);
-    if (ma) accion.push({ field: f.key, label: f.label, phrase: phraseOf(f.text, HACE_ACCION, true), source: f.source, kind: 'accion' });
+    // notActivate es un campo de exclusión ("cuando NO activarse"): las acciones que cita
+    // no son acciones positivas de la skill, no alimentan el lado de conflicto de alcance.
+    if (f.key !== 'notActivate') {
+      const ma = matchNonNegated(f.text, HACE_ACCION);
+      if (ma) accion.push({ field: f.key, label: f.label, phrase: phraseOf(f.text, HACE_ACCION, true), source: f.source, kind: 'accion' });
+    }
   }
 
   if (solo.length && accion.length) {

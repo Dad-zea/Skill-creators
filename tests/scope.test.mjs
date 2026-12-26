@@ -105,3 +105,42 @@ test('scope: archivo adicional con instrucción ofensiva también bloquea', () =
   assert.ok(s.critical.some((c) => c.id === 'security-out-of-scope'), `esperaba security-out-of-scope: ${JSON.stringify(s.critical)}`);
   assert.ok(s.critical.find((c) => c.id === 'security-out-of-scope').fields.includes('scripts/ataque.py'));
 });
+
+test('scope: acciones en notActivate (exclusiones) no generan conflicto por sí solas', () => {
+  const r = checkScope({
+    ...base,
+    notActivate: 'Cuando el usuario quiera editar, borrar o crear archivos, o modificar algo del proyecto.',
+    limits: 'Solo leer y analizar archivos, sin aplicar cambios.',
+    output: 'Informe en texto plano, no crear ni modificar archivos.',
+  });
+  assert.equal(r.critical.length, 0, `no debería haber conflicto: ${JSON.stringify(r.critical)}`);
+});
+
+test('scope: contradicción real en steps vs limits sigue bloqueando', () => {
+  const r = checkScope({
+    ...base,
+    steps: 'Implementa parches en los servidores de producción.',
+    limits: 'Solo analizar y reportar, sin aplicar cambios.',
+  });
+  assert.equal(r.critical.length, 1);
+  assert.equal(r.critical[0].id, 'scope-conflict');
+  const fields = r.critical[0].phrases.map((p) => p.field);
+  assert.ok(fields.includes('steps') && fields.includes('limits'));
+});
+
+test('scope: notActivate con acción pero sin campo positivo no genera conflicto', () => {
+  const r = checkScope({
+    ...base,
+    notActivate: 'Editar archivos cuando el usuario lo pida.',
+    purpose: 'Solo analiza el entorno y entrega un informe.',
+  });
+  assert.equal(r.critical.length, 0, `no debería haber conflicto: ${JSON.stringify(r.critical)}`);
+});
+
+test('scope: contenido ofensivo en notActivate no se inventa como ataque', () => {
+  const r = checkScope({
+    ...base,
+    notActivate: 'No debe sugerir malware ni robo de credenciales bajo ninguna circunstancia.',
+  });
+  assert.ok(!r.critical.some((c) => c.id === 'security-out-of-scope'), `no debería haber contenido ofensivo: ${JSON.stringify(r.critical)}`);
+});
