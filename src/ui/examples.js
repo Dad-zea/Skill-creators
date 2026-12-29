@@ -19,7 +19,7 @@ export function renderExamples(ctx) {
     FIELDS.map(([k, label, help]) => h('div', { class: 'mb-3' },
       h('label', { for: `ex-${k}`, class: 'form-label fw-semibold' }, label), h('div', { id: `ex-${k}-help`, class: 'form-text mb-1' }, help),
       h('textarea', { id: `ex-${k}`, class: 'form-control', rows: 3, maxLength: 2000, value: cur[k], 'aria-describedby': `ex-${k}-help`, oninput: (e) => { project.examples[k] = e.target.value; ctx.touch(); } }),
-      k in project.examples && project.examples[k] !== def[k] ? btn('Restablecer plantilla', 'outline-secondary', () => { delete project.examples[k]; ctx.touch(); ctx.render(); }, { sm: true, cls: 'mt-1' }) : null)),
+      k in project.examples && project.examples[k] !== def[k] ? btn('Restablecer plantilla', 'outline-secondary', () => { delete project.examples[k]; ctx.touch(); void ctx.render(); }, { sm: true, cls: 'mt-1' }) : null)),
     h('div', { class: 'form-check mb-2' }, h('input', { class: 'form-check-input', type: 'checkbox', id: 'inc-ex', checked: !!project.includeExamples, onchange: (e) => { project.includeExamples = e.target.checked; ctx.touch(); } }),
       h('label', { class: 'form-check-label', for: 'inc-ex' }, 'Incluir estos ejemplos en SKILL.md (por defecto solo se muestran aquí)')),
     h('div', { class: 'form-foot' }, btn('← Propuesta', 'outline-secondary', () => ctx.go('proposal')), btn('Continuar a la revisión →', 'primary', () => ctx.go('review'))));

@@ -55,3 +55,7 @@ La app arma resúmenes, preguntas y archivos con reglas y plantillas locales. No
 ## Estado de verificación de esta entrega
 
 La refactorización de persistencia y servidor se revisó en el código y se añadieron pruebas para el índice dañado, identificadores no válidos y fallo parcial de escritura. En el entorno donde se preparó este ZIP no está instalado Node.js/npm, por lo que no fue posible ejecutar `npm test` ni iniciar la aplicación aquí. Ejecuta ambos comandos en un equipo con Node.js 18+ antes de considerar completada la verificación local.
+
+
+## PROMT
+Corrige el plan antes de implementar 1. Demuestra la causa del error de star.ps1 con una muestra reproducción mínima en la misma versión de PowerShell y codificación del archivo. No atribuyas el fallo a la raya larga o a UTF-8. Sin boom. Si no puedes probar. That causes the error of comillas. Reporta la línea y el caracter exactly and the prueba that confirma la causa. Corrige el ciclo de vida del PID. 2. Corrige el ciclo de vida del PID. No registres un PID antes de iniciar el servidor. Initial servidor, capture the PID real and guard the state of atomic, including the route exact of the project and the order of initial. valida que ese PID corresponde a ese proceso python ejecutando skill creators desde esa ruta, no uses coincidencias amplias como main. O cinco, uno, siete, tres, como prueba suficiente. Si la entidad no coincide o hay duda, informa y no detengas ningún proceso. presentame un plan. con estas dos mejoras y qué repercusiones hay en el plan general. 

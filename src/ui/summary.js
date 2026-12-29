@@ -25,7 +25,7 @@ export function renderSummary(ctx) {
     h('label', { for: 'summary-text', class: 'form-label fw-semibold' }, 'Resumen (editable)'),
     h('div', { id: 'summary-help', class: 'form-text mb-2' }, 'Este texto será el propósito de la skill y su primera frase abrirá la descripción. Si lo cambias, tendrás que aceptarlo de nuevo.'),
     area,
-    project.summary?.edited ? btn('Restablecer desde la descripción', 'outline-secondary', () => { project.summary = null; ctx.touch(); ctx.render(); }, { sm: true, cls: 'mt-2' }) : null,
+    project.summary?.edited ? btn('Restablecer desde la descripción', 'outline-secondary', () => { project.summary = null; ctx.touch(); void ctx.render(); }, { sm: true, cls: 'mt-2' }) : null,
     h('div', { class: 'row g-3 mt-2' }, list('Datos que faltan', info.missing, 'Nada por ahora.'), list('Supuestos', info.assumptions, 'Ninguno.'), list('Incertidumbres', info.uncertain, 'Ninguna marcada.')),
     h('p', { class: 'form-text mt-2' }, 'Los datos que faltan se piden en la etapa siguiente; no se rellenan por ti.'),
     h('div', { class: 'form-foot' }, btn('← Volver a la descripción', 'outline-secondary', () => ctx.go('intake')),

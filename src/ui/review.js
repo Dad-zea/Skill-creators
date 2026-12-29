@@ -68,38 +68,38 @@ export function renderReview(ctx) {
     ctx.go('questions');
   };
 
-  const approve = () => {
+  const approve = async () => {
     const fresh = assessment(ctx).files;
-    if (!canApprove || errors.length > 0) { ctx.say('No se puede aprobar: corrige los errores y conflictos críticos del contenido final antes.'); ctx.render(); return; }
+    if (!canApprove || errors.length > 0) { ctx.say('No se puede aprobar: corrige los errores y conflictos críticos del contenido final antes.'); await ctx.render(); return; }
     project.approval = { hash: filesFingerprint(name, fresh), at: Date.now() };
     ctx.state.reviewed = true;
     ctx.touch(true);
     ctx.say('Aprobado. Ya puedes descargar los archivos.');
-    ctx.render(true);
+    await ctx.render(true);
   };
-  const unapprove = () => { project.approval = null; ctx.state.reviewed = false; ctx.touch(true); ctx.render(); };
-  const downloadZip = () => {
+  const unapprove = () => { project.approval = null; ctx.state.reviewed = false; ctx.touch(true); void ctx.render(); };
+  const downloadZip = async () => {
     const fresh = assessment(ctx).files;
     const crit = assessment(ctx).critical.length;
-    if (!isApproved(project, name, fresh) || crit > 0) { ctx.say('No se puede descargar: aprueba el contenido actual primero.'); ctx.render(); return; }
+    if (!isApproved(project, name, fresh) || crit > 0) { ctx.say('No se puede descargar: aprueba el contenido actual primero.'); await ctx.render(); return; }
     download(makeZip(zipEntries(name, fresh)), `${name}.zip`);
     ctx.say(`Se inició la descarga de ${name}.zip. Revisa la carpeta de descargas de tu navegador y ábrelo para comprobar su contenido.`);
   };
-  const downloadSingle = (p) => {
+  const downloadSingle = async (p) => {
     const fresh = assessment(ctx).files;
     const crit = assessment(ctx).critical.length;
-    if (!isApproved(project, name, fresh) || crit > 0) { ctx.say('No se puede descargar: aprueba el contenido actual primero.'); ctx.render(); return; }
+    if (!isApproved(project, name, fresh) || crit > 0) { ctx.say('No se puede descargar: aprueba el contenido actual primero.'); await ctx.render(); return; }
     download(new Blob([fresh[p]], { type: 'text/plain;charset=utf-8' }), `${name}--${p.replace(/\//g, '--')}`);
     ctx.say(`Se inició la descarga de ${p}. Revisa la carpeta de descargas.`);
   };
 
   let pendingDecision = null;
-  const applyDecision = () => {
+  const applyDecision = async () => {
     if (!pendingDecision) return;
     project.scopeDecisions = project.scopeDecisions || {};
     project.scopeDecisions['scope-conflict'] = pendingDecision;
     const conflict = scope.critical.find((c) => c.id === 'scope-conflict');
-    if (!conflict) { ctx.touch(true); ctx.render(); return; }
+    if (!conflict) { ctx.touch(true); await ctx.render(); return; }
     // Tipo de la instrucción que prevalece.
     const prevailingPhrase = conflict.phrases.find((p) => p.field === pendingDecision);
     const prevailingKind = prevailingPhrase ? prevailingPhrase.kind : null;
@@ -124,7 +124,7 @@ export function renderReview(ctx) {
       ctx.say(`Decisión aplicada: prevalece "${pendingDecision}". Se corrigió el contenido final; se recalcularon las validaciones.`);
     }
     pendingDecision = null;
-    ctx.render();
+    await ctx.render();
   };
 
   const editSection = (s) => {
@@ -132,10 +132,10 @@ export function renderReview(ctx) {
     const edited = s.title in sectionEdits;
     const textarea = h('textarea', { class: 'form-control code', rows: 10, spellcheck: 'false',
       'aria-label': `Sección ${s.title}`, value: current,
-      oninput: (e) => { project.sectionEdits = project.sectionEdits || {}; project.sectionEdits[s.title] = e.target.value; ctx.state.reviewed = false; ctx.touch(); ctx.render(); } });
+      oninput: (e) => { project.sectionEdits = project.sectionEdits || {}; project.sectionEdits[s.title] = e.target.value; ctx.state.reviewed = false; ctx.touch(); void ctx.render(); } });
     const controls = [];
     if (edited) controls.push(btn('Descartar edición de esta sección', 'outline-secondary', () => {
-      delete project.sectionEdits[s.title]; ctx.state.reviewed = false; ctx.touch(); ctx.render();
+      delete project.sectionEdits[s.title]; ctx.state.reviewed = false; ctx.touch(); void ctx.render();
     }, { sm: true, cls: 'mt-2' }));
     return h('div', { class: 'border rounded-3 p-3 mb-3 section-card' },
       h('div', { class: 'd-flex justify-content-between align-items-start mb-2' },
@@ -213,7 +213,7 @@ export function renderReview(ctx) {
     h('h3', { class: 'h5' }, 'Archivos que se descargarán'), accordion,
     h('div', { class: 'border rounded-3 p-3 mt-3' },
       approved ? alertBox('success', `Aprobado a las ${time(project.approval.at)}. Si cambias cualquier archivo o sección, habrá que aprobar de nuevo.`) : [
-        h('div', { class: 'form-check mb-2' }, h('input', { class: 'form-check-input', type: 'checkbox', id: 'reviewed', checked: !!ctx.state.reviewed, onchange: (e) => { ctx.state.reviewed = e.target.checked; ctx.render(); } }),
+        h('div', { class: 'form-check mb-2' }, h('input', { class: 'form-check-input', type: 'checkbox', id: 'reviewed', checked: !!ctx.state.reviewed, onchange: (e) => { ctx.state.reviewed = e.target.checked; void ctx.render(); } }),
           h('label', { class: 'form-check-label', for: 'reviewed' }, 'Revisé los archivos, los supuestos, los datos pendientes y los conflictos de alcance, y quiero aprobar este contenido.')),
         btn('Aprobar contenido', 'primary', approve, { disabled: errors.length > 0 || critical.length > 0 || !ctx.state.reviewed })],
       approved ? h('div', {}, h('div', { class: 'd-flex flex-wrap gap-2 mb-2' }, btn(`Descargar ${name}.zip`, 'primary', downloadZip), btn('Quitar aprobación', 'outline-secondary', unapprove)),

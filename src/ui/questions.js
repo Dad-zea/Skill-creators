@@ -22,10 +22,10 @@ export function renderQuestions(ctx) {
   let i = list.findIndex((q) => q.id === ctx.state.qid);
   if (i < 0) { i = Math.max(0, list.findIndex((q) => q.required && !isAnswered(a[q.id]) && !pend[q.id])); ctx.state.qid = list[i].id; }
   const q = list[i], last = i === list.length - 1;
-  const go = (j) => { ctx.state.qid = list[j].id; ctx.render(true); };
-  const set = (v, rerender) => { a[q.id] = v; if (isAnswered(v)) delete pend[q.id]; ctx.touch(); if (rerender) ctx.render(true); };
-  const skip = () => { if (q.required) pend[q.id] = true; ctx.touch(); last ? finish() : go(i + 1); };
-  const finish = () => { const r = analyze(resolve(project), pend); if (!r.ready) { ctx.state.qid = r.gaps.find((g) => g.id)?.id || ctx.state.qid; ctx.say(`Faltan respuestas obligatorias: ${r.gaps.map((g) => g.msg.replace('Falta responder: ', '')).join(' · ')}. Respóndelas o márcalas como pendientes.`); ctx.render(true); return; } ctx.go('proposal'); };
+  const go = async (j) => { ctx.state.qid = list[j].id; await ctx.render(true); };
+  const set = async (v, rerender) => { a[q.id] = v; if (isAnswered(v)) delete pend[q.id]; ctx.touch(); if (rerender) await ctx.render(true); };
+  const skip = async () => { if (q.required) pend[q.id] = true; ctx.touch(); last ? await finish() : await go(i + 1); };
+  const finish = async () => { const r = analyze(resolve(project), pend); if (!r.ready) { ctx.state.qid = r.gaps.find((g) => g.id)?.id || ctx.state.qid; ctx.say(`Faltan respuestas obligatorias: ${r.gaps.map((g) => g.msg.replace('Falta responder: ', '')).join(' · ')}. Respóndelas o márcalas como pendientes.`); await ctx.render(true); return; } await ctx.go('proposal'); };
   const state = (x) => isAnswered(a[x.id]) ? ['Respondida', 'text-bg-success'] : pend[x.id] ? ['Pendiente', 'text-bg-warning'] : [x.required ? 'Sin responder' : 'Opcional', 'text-bg-light border'];
 
   return h('section', { class: 'panel', 'aria-labelledby': 'view-title' },
