@@ -66,4 +66,4 @@ Resultado esperado: 98 pruebas, 0 fallidas.
 
 ## Estado
 
-La migración a Python + SQLite está implementada pero **pendiente de revisión por el usuario Diego**. No se ha hecho commit ni push. Los cambios locales previos en `src/ui/review.js` (espacios en blanco) se conservan sin modificar.
+La migración a Python + FastAPI + SQLite está publicada en `main`. Sprint 6 fue revisado y aceptado por Diego el 29 de diciembre de 2026 tras completar el recorrido de la aplicación hasta aprobación y descarga. La revisión manual observó que el indicador permanecía en 83% después de aprobar; este comportamiento queda como mejora pendiente. La inspección directa del ZIP exportado y la ejecución local de las pruebas Python deben registrarse por separado: el CI publicado ejecutó las pruebas JavaScript, no las 98 pruebas Python documentadas como esperadas.
